@@ -29,6 +29,7 @@ jobs:
       - name: Checkout foxsys-agents
         uses: actions/checkout@v4
         with:
+          repository: Foxsys-SAS/foxsys-agents
           path: foxsys-agents
 
       - name: Checkout target repo

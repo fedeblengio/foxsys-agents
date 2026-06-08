@@ -48,7 +48,7 @@ jobs:
 
 
       - name: Install dependencies
-        run: pip3 install -r foxsys-agents/requirements.txt
+        run: pip3 install --break-system-packages -q -r foxsys-agents/requirements.txt
 
       - name: Run contract generator
         env:

@@ -1,0 +1,73 @@
+name: Issue Resolver
+
+on:
+  workflow_call:
+    inputs:
+      target_repo:
+        required: true
+        type: string
+      issue_number:
+        required: true
+        type: string
+      base_branch:
+        required: false
+        type: string
+        default: 'main'
+    secrets:
+      FOXSYS_AGENTS_API_KEY:
+        required: true
+      GH_TOKEN:
+        required: true
+
+jobs:
+  issue-resolver:
+    runs-on: [self-hosted, Linux, X64, foxsys-infra]
+    steps:
+      - name: Checkout foxsys-agents
+        uses: actions/checkout@v4
+        with:
+          path: foxsys-agents
+
+      - name: Checkout target repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.target_repo }}
+          ref: ${{ inputs.base_branch }}
+          token: ${{ secrets.GH_TOKEN }}
+          fetch-depth: 0
+          path: repo
+
+      - name: Configure git
+        run: |
+          git -C repo config user.email "agents@foxsys.com.uy"
+          git -C repo config user.name "Foxsys Agents"
+          git -C repo remote set-url origin https://x-access-token:${{ secrets.GH_TOKEN }}@github.com/${{ inputs.target_repo }}.git
+
+      - name: Fetch issue details
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          ISSUE_JSON=$(gh issue view ${{ inputs.issue_number }} --repo ${{ inputs.target_repo }} --json title,body)
+          echo "ISSUE_TITLE<<EOF" >> $GITHUB_ENV
+          echo "$ISSUE_JSON" | jq -r '.title' >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
+          echo "ISSUE_BODY<<EOF" >> $GITHUB_ENV
+          echo "$ISSUE_JSON" | jq -r '.body // ""' >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r foxsys-agents/requirements.txt
+
+      - name: Run issue resolver
+        env:
+          FOXSYS_AGENTS_API_KEY: ${{ secrets.FOXSYS_AGENTS_API_KEY }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          TARGET_REPO: ${{ inputs.target_repo }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+          BASE_BRANCH: ${{ inputs.base_branch }}
+        run: python foxsys-agents/agents/issue_resolver.py

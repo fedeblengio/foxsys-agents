@@ -1,0 +1,64 @@
+name: Docs Generator
+
+on:
+  workflow_call:
+    inputs:
+      target_repo:
+        required: true
+        type: string
+      target_ref:
+        required: true
+        type: string
+      target_branch:
+        required: true
+        type: string
+      base_branch:
+        required: false
+        type: string
+        default: 'main'
+    secrets:
+      FOXSYS_AGENTS_API_KEY:
+        required: true
+      GH_TOKEN:
+        required: true
+
+jobs:
+  docs-generator:
+    runs-on: [self-hosted, Linux, X64, foxsys-infra]
+    steps:
+      - name: Checkout foxsys-agents
+        uses: actions/checkout@v4
+        with:
+          path: foxsys-agents
+
+      - name: Checkout target repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.target_repo }}
+          ref: ${{ inputs.target_ref }}
+          token: ${{ secrets.GH_TOKEN }}
+          fetch-depth: 2
+          path: repo
+
+      - name: Configure git
+        run: |
+          git -C repo config user.email "agents@foxsys.com.uy"
+          git -C repo config user.name "Foxsys Agents"
+          git -C repo remote set-url origin https://x-access-token:${{ secrets.GH_TOKEN }}@github.com/${{ inputs.target_repo }}.git
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r foxsys-agents/requirements.txt
+
+      - name: Run docs generator
+        env:
+          FOXSYS_AGENTS_API_KEY: ${{ secrets.FOXSYS_AGENTS_API_KEY }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          TARGET_REPO: ${{ inputs.target_repo }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+          BASE_BRANCH: ${{ inputs.base_branch }}
+        run: python foxsys-agents/agents/docs_generator.py

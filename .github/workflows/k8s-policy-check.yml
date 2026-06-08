@@ -1,0 +1,53 @@
+name: K8s Policy Check
+
+on:
+  workflow_call:
+    inputs:
+      target_repo:
+        required: true
+        type: string
+      target_ref:
+        required: true
+        type: string
+      target_branch:
+        required: true
+        type: string
+    secrets:
+      FOXSYS_AGENTS_API_KEY:
+        required: true
+      GH_TOKEN:
+        required: true
+
+jobs:
+  k8s-policy-check:
+    runs-on: [self-hosted, Linux, X64, foxsys-infra]
+    steps:
+      - name: Checkout foxsys-agents
+        uses: actions/checkout@v4
+        with:
+          path: foxsys-agents
+
+      - name: Checkout target repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.target_repo }}
+          ref: ${{ inputs.target_ref }}
+          token: ${{ secrets.GH_TOKEN }}
+          fetch-depth: 2
+          path: repo
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r foxsys-agents/requirements.txt
+
+      - name: Run k8s policy check
+        env:
+          FOXSYS_AGENTS_API_KEY: ${{ secrets.FOXSYS_AGENTS_API_KEY }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          TARGET_REPO: ${{ inputs.target_repo }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+        run: python foxsys-agents/agents/k8s_policy_check.py

@@ -36,13 +36,9 @@ jobs:
           fetch-depth: 2
           path: repo
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install -r foxsys-agents/requirements.txt
+        run: pip3 install -r foxsys-agents/requirements.txt
 
       - name: Run migration safety check
         env:
@@ -50,4 +46,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           TARGET_REPO: ${{ inputs.target_repo }}
           TARGET_BRANCH: ${{ inputs.target_branch }}
-        run: python foxsys-agents/agents/migration_safety.py
+        run: python3 foxsys-agents/agents/migration_safety.py

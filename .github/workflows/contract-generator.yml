@@ -46,13 +46,9 @@ jobs:
           git -C repo config user.name "Foxsys Agents"
           git -C repo remote set-url origin https://x-access-token:${{ secrets.GH_TOKEN }}@github.com/${{ inputs.target_repo }}.git
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install -r foxsys-agents/requirements.txt
+        run: pip3 install -r foxsys-agents/requirements.txt
 
       - name: Run contract generator
         env:
@@ -61,4 +57,4 @@ jobs:
           TARGET_REPO: ${{ inputs.target_repo }}
           TARGET_BRANCH: ${{ inputs.target_branch }}
           BASE_BRANCH: ${{ inputs.base_branch }}
-        run: python foxsys-agents/agents/contract_generator.py
+        run: python3 foxsys-agents/agents/contract_generator.py

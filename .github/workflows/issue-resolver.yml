@@ -55,13 +55,9 @@ jobs:
           echo "$ISSUE_JSON" | jq -r '.body // ""' >> $GITHUB_ENV
           echo "EOF" >> $GITHUB_ENV
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install -r foxsys-agents/requirements.txt
+        run: pip3 install -r foxsys-agents/requirements.txt
 
       - name: Run issue resolver
         env:
@@ -70,4 +66,4 @@ jobs:
           TARGET_REPO: ${{ inputs.target_repo }}
           ISSUE_NUMBER: ${{ inputs.issue_number }}
           BASE_BRANCH: ${{ inputs.base_branch }}
-        run: python foxsys-agents/agents/issue_resolver.py
+        run: python3 foxsys-agents/agents/issue_resolver.py

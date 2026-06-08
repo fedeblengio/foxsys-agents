@@ -221,7 +221,7 @@ def main():
 
     for turn in range(MAX_TURNS):
         response = client.messages.create(
-            model="claude-opus-4-8",
+            model="claude-sonnet-4-6",
             max_tokens=8192,
             thinking={"type": "adaptive"},
             system=SYSTEM,
